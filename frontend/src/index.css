@@ -597,6 +597,75 @@ input:focus-visible {
   font-weight: 400;
 }
 
+.form-field-hint--error {
+  color: var(--color-danger);
+}
+
+.password-strength-container {
+  margin-top: -6px;
+}
+
+.password-strength {
+  display: grid;
+  gap: 7px;
+}
+
+.password-strength--0 {
+  --password-strength-color: var(--color-danger);
+}
+
+.password-strength--1 {
+  --password-strength-color: #e69b72;
+}
+
+.password-strength--2 {
+  --password-strength-color: var(--color-gold);
+}
+
+.password-strength--3 {
+  --password-strength-color: #b7c77b;
+}
+
+.password-strength--4 {
+  --password-strength-color: var(--color-green);
+}
+
+.password-strength__meter {
+  display: grid;
+  height: 5px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.password-strength__segment {
+  border-radius: 999px;
+  background: var(--color-border);
+}
+
+.password-strength__segment.is-filled {
+  background: var(--password-strength-color);
+}
+
+.password-strength__summary {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.password-strength__summary strong {
+  color: var(--password-strength-color);
+}
+
+.password-strength__feedback,
+.password-strength__status {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  line-height: 1.45;
+}
+
 .auth-form .button {
   width: 100%;
   margin-top: 4px;

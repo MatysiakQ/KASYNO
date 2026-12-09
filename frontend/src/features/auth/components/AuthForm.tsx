@@ -1,5 +1,18 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import type { Credentials } from '../types'
+import type { PasswordStrengthResult } from '../passwordStrength'
+
+const passwordStrengthLabels = [
+  'Bardzo słabe',
+  'Słabe',
+  'Umiarkowane',
+  'Silne',
+  'Bardzo silne',
+] as const
+
+type PasswordStrengthState =
+  | { status: 'idle' | 'checking' | 'error' }
+  | { status: 'ready'; result: PasswordStrengthResult }
 
 interface AuthFormProps {
   mode: 'login' | 'register'
@@ -9,12 +22,57 @@ interface AuthFormProps {
 export function AuthForm({ mode, onSubmit }: AuthFormProps) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [strengthState, setStrengthState] = useState<PasswordStrengthState>({
+    status: 'idle',
+  })
+
+  const passwordIsTooShort =
+    mode === 'register' && password.length > 0 && password.length < 12
+  const passwordsDoNotMatch =
+    mode === 'register' &&
+    confirmPassword.length > 0 &&
+    password !== confirmPassword
+
+  useEffect(() => {
+    if (mode !== 'register' || password.length === 0) {
+      setStrengthState({ status: 'idle' })
+      return
+    }
+
+    let cancelled = false
+    setStrengthState({ status: 'checking' })
+    const timeout = setTimeout(() => {
+      void import('../passwordStrength')
+        .then(({ checkPasswordStrength }) => {
+          if (!cancelled) {
+            setStrengthState({
+              status: 'ready',
+              result: checkPasswordStrength(password, email ? [email] : []),
+            })
+          }
+        })
+        .catch(() => {
+          if (!cancelled) {
+            setStrengthState({ status: 'error' })
+          }
+        })
+    }, 250)
+
+    return () => {
+      cancelled = true
+      clearTimeout(timeout)
+    }
+  }, [email, mode, password])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorMessage(null)
+    if (mode === 'register' && password !== confirmPassword) {
+      return
+    }
     setIsSubmitting(true)
 
     try {
@@ -39,7 +97,10 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
           autoComplete="email"
           maxLength={254}
           name="email"
-          onChange={(event) => setEmail(event.target.value)}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            setErrorMessage(null)
+          }}
           required
           type="email"
           value={email}
@@ -49,18 +110,108 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
         Hasło
         <input
           autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+          aria-describedby={passwordIsTooShort ? 'password-length-hint' : undefined}
+          aria-invalid={passwordIsTooShort}
           maxLength={128}
           minLength={12}
           name="password"
-          onChange={(event) => setPassword(event.target.value)}
+          onChange={(event) => {
+            setPassword(event.target.value)
+            setErrorMessage(null)
+          }}
           required
           type="password"
           value={password}
         />
-        {mode === 'register' && (
-          <span className="form-field-hint">Użyj od 12 do 128 znaków.</span>
+        {passwordIsTooShort && (
+          <span className="form-field-hint" id="password-length-hint">
+            Hasło musi mieć co najmniej 12 znaków.
+          </span>
         )}
       </label>
+      {mode === 'register' && password.length > 0 && (
+        <div className="password-strength-container">
+          {strengthState.status === 'checking' && (
+            <p className="password-strength__status" role="status">
+              Sprawdzam siłę hasła...
+            </p>
+          )}
+          {strengthState.status === 'error' && (
+            <p className="password-strength__status" role="status">
+              Nie udało się ocenić siły hasła. Możesz nadal kontynuować.
+            </p>
+          )}
+          {strengthState.status === 'ready' &&
+            (() => {
+              const { result } = strengthState
+              const label = passwordStrengthLabels[result.score]
+              const feedback = result.warning ?? result.suggestions[0]
+
+              return (
+                <div
+                  className={`password-strength password-strength--${result.score}`}
+                >
+                  <div
+                    aria-label="Siła hasła"
+                    aria-valuemax={4}
+                    aria-valuemin={0}
+                    aria-valuenow={result.score}
+                    aria-valuetext={label}
+                    className="password-strength__meter"
+                    role="meter"
+                  >
+                    {passwordStrengthLabels.map((_, index) => (
+                      <span
+                        className={
+                          index <= result.score
+                            ? 'password-strength__segment is-filled'
+                            : 'password-strength__segment'
+                        }
+                        key={index}
+                      />
+                    ))}
+                  </div>
+                  <p aria-live="polite" className="password-strength__summary">
+                    <span>Siła hasła</span>
+                    <strong>{label}</strong>
+                  </p>
+                  {feedback && (
+                    <p className="password-strength__feedback">{feedback}</p>
+                  )}
+                </div>
+              )
+            })()}
+        </div>
+      )}
+      {mode === 'register' && (
+        <label className="form-field">
+          Potwierdź hasło
+          <input
+            aria-describedby={
+              passwordsDoNotMatch ? 'password-confirmation-error' : undefined
+            }
+            aria-invalid={passwordsDoNotMatch}
+            autoComplete="new-password"
+            maxLength={128}
+            name="confirmPassword"
+            onChange={(event) => {
+              setConfirmPassword(event.target.value)
+              setErrorMessage(null)
+            }}
+            required
+            type="password"
+            value={confirmPassword}
+          />
+          {passwordsDoNotMatch && (
+            <span
+              className="form-field-hint form-field-hint--error"
+              id="password-confirmation-error"
+            >
+              Hasła nie są identyczne.
+            </span>
+          )}
+        </label>
+      )}
       {errorMessage && (
         <p className="form-message" role="alert">
           {errorMessage}
