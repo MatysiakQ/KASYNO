@@ -112,9 +112,7 @@ def test_play_roulette_delegates_settlement_to_wallet(monkeypatch):
 def test_invalid_or_over_limit_bets_are_rejected_before_wallet(bets):
     wallet = FakeWallet()
     with pytest.raises(ValueError):
-        play_roulette(
-            wallet, user_id=uuid4(), bets=bets, idempotency_key=uuid4()
-        )
+        play_roulette(wallet, user_id=uuid4(), bets=bets, idempotency_key=uuid4())
     assert wallet.calls is None
 
 
