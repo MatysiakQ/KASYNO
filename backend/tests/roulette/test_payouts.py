@@ -82,3 +82,19 @@ def test_multiple_winning_bets_are_summed():
 
 def test_losing_bet_returns_zero():
     assert gross_payout((RouletteBet("straight", (7,), 100),), 8) == 0
+
+@pytest.mark.parametrize(
+    ("bet", "number"),
+    [
+        (RouletteBet("corner", (1, 2, 4, 5), 100), 5),
+        (RouletteBet("corner", (2, 3, 5, 6), 100), 6),
+        (RouletteBet("corner", (32, 33, 35, 36), 100), 35),
+    ],
+)
+def test_all_corner_columns_are_valid_and_pay(bet, number):
+    assert gross_payout((bet,), number) == 900
+
+
+def test_corner_cannot_wrap_across_a_row_boundary():
+    with pytest.raises(ValueError):
+        validate_bet(RouletteBet("corner", (3, 4, 6, 7), 100))
