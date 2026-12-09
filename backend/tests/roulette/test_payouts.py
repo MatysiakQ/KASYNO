@@ -98,3 +98,30 @@ def test_all_corner_columns_are_valid_and_pay(bet, number):
 def test_corner_cannot_wrap_across_a_row_boundary():
     with pytest.raises(ValueError):
         validate_bet(RouletteBet("corner", (3, 4, 6, 7), 100))
+
+def test_all_generated_split_layouts_are_accepted():
+    from app.modules.roulette.payouts import SPLITS
+
+    for numbers in SPLITS:
+        validate_bet(RouletteBet("split", tuple(sorted(numbers)), 1))
+
+
+def test_all_generated_street_layouts_are_accepted():
+    from app.modules.roulette.payouts import STREETS
+
+    for numbers in STREETS:
+        validate_bet(RouletteBet("street", tuple(sorted(numbers)), 1))
+
+
+def test_all_generated_corner_layouts_are_accepted():
+    from app.modules.roulette.payouts import CORNERS
+
+    for numbers in CORNERS:
+        validate_bet(RouletteBet("corner", tuple(sorted(numbers)), 1))
+
+
+def test_all_generated_six_line_layouts_are_accepted():
+    from app.modules.roulette.payouts import SIX_LINES
+
+    for numbers in SIX_LINES:
+        validate_bet(RouletteBet("six_line", tuple(sorted(numbers)), 1))
