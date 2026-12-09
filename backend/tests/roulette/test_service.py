@@ -55,3 +55,63 @@ def test_play_round_rejects_invalid_generated_result(result):
             (RouletteBet("straight", (7,), 100),),
             result_generator=lambda: result,
         )
+
+
+from uuid import uuid4
+
+from app.modules.roulette.service import MAX_TOTAL_STAKE_GROSZ, play_roulette
+
+
+class FakeWallet:
+    def __init__(self):
+        self.calls = None
+
+    def settle_game(self, *, user_id, game, stake_grosz, idempotency_key, resolve):
+        result, payout = resolve()
+        self.calls = {
+            "user_id": user_id, "game": game, "stake_grosz": stake_grosz,
+            "idempotency_key": idempotency_key, "payout": payout,
+        }
+        return result
+
+
+def test_play_roulette_delegates_settlement_to_wallet(monkeypatch):
+    wallet = FakeWallet()
+    user_id, key = uuid4(), uuid4()
+    monkeypatch.setattr("app.modules.roulette.service.spin", lambda: 17)
+    result = play_roulette(
+        wallet, user_id=user_id,
+        bets=(RouletteBet("straight", (17,), 100),),
+        idempotency_key=key,
+    )
+    assert wallet.calls == {
+        "user_id": user_id, "game": "roulette", "stake_grosz": 100,
+        "idempotency_key": key, "payout": 3600,
+    }
+    assert result["rules_version"] == "european-v1"
+    assert result["result"] == 17
+    assert result["gross_payout_grosz"] == 3600
+
+
+@pytest.mark.parametrize("bets", [
+    (),
+    (RouletteBet("straight", (37,), 100),),
+    (RouletteBet("straight", (1,), MAX_TOTAL_STAKE_GROSZ + 1),),
+])
+def test_invalid_or_over_limit_bets_are_rejected_before_wallet(bets):
+    wallet = FakeWallet()
+    with pytest.raises(ValueError):
+        play_roulette(wallet, user_id=uuid4(), bets=bets, idempotency_key=uuid4())
+    assert wallet.calls is None
+
+
+def test_wallet_failure_is_propagated():
+    class InsufficientFundsWallet:
+        def settle_game(self, **kwargs):
+            raise RuntimeError("insufficient funds")
+    with pytest.raises(RuntimeError, match="insufficient funds"):
+        play_roulette(
+            InsufficientFundsWallet(), user_id=uuid4(),
+            bets=(RouletteBet("straight", (17,), 100),),
+            idempotency_key=uuid4(),
+        )
