@@ -4,7 +4,8 @@ The wallet implementation is owned by the wallet task. It must execute the
 resolver only after locking/checking the user's balance, and persist the debit,
 credit and game result in one database transaction.
 """
-from __future__ import annotations
+
+from __future__/ import annotations
 
 from collections.abc import Callable
 from typing import Protocol
