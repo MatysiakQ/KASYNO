@@ -32,26 +32,6 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
 
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
-      <div className="auth-provider">
-        <button
-          aria-describedby="google-auth-note"
-          className="button button--google"
-          disabled
-          type="button"
-        >
-          <span aria-hidden="true" className="auth-provider__icon">
-            G
-          </span>
-          <span>Kontynuuj z Google</span>
-          <span className="auth-provider__badge">Wkrótce</span>
-        </button>
-        <p className="auth-provider__note" id="google-auth-note">
-          Ta opcja nie jest jeszcze dostępna.
-        </p>
-      </div>
-      <div aria-hidden="true" className="auth-divider">
-        <span>lub przez e-mail</span>
-      </div>
       <label className="form-field">
         Adres e-mail
         <input
@@ -97,6 +77,26 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
             ? 'Zaloguj się'
             : 'Utwórz konto'}
       </button>
+      <div aria-hidden="true" className="auth-divider">
+        <span>albo</span>
+      </div>
+      <div className="auth-provider">
+        <button
+          aria-describedby="google-auth-note"
+          className="button button--google"
+          disabled
+          type="button"
+        >
+          <span aria-hidden="true" className="auth-provider__icon">
+            G
+          </span>
+          <span>Kontynuuj z Google</span>
+          <span className="auth-provider__badge">Wkrótce</span>
+        </button>
+        <p className="auth-provider__note" id="google-auth-note">
+          Ta opcja nie jest jeszcze dostępna.
+        </p>
+      </div>
     </form>
   )
 }
