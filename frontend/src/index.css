@@ -373,6 +373,118 @@ input:focus-visible {
   font-size: 0.85rem;
 }
 
+.games-lobby {
+  display: grid;
+  gap: 30px;
+}
+
+.games-lobby__heading {
+  max-width: 700px;
+}
+
+.games-lobby__heading h1 {
+  margin: 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.games-lobby__heading > p:last-child {
+  margin: 14px 0 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.game-card {
+  display: grid;
+  min-height: 260px;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 22px;
+  padding: clamp(20px, 4vw, 30px);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgb(228 189 104 / 8%), transparent 48%),
+    var(--color-surface);
+}
+
+.game-card__mark {
+  display: grid;
+  width: 58px;
+  aspect-ratio: 1;
+  place-items: center;
+  border: 1px solid rgb(228 189 104 / 30%);
+  border-radius: 14px;
+  background: rgb(228 189 104 / 8%);
+  color: var(--color-gold);
+  font-size: 1.65rem;
+  font-weight: 800;
+}
+
+.game-card__mark--roulette {
+  border-radius: 50%;
+}
+
+.game-card__mark--slots {
+  color: #e7a6a0;
+}
+
+.game-card__content {
+  min-width: 0;
+}
+
+.game-card__category {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.game-card h2 {
+  margin: 8px 0;
+  font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+}
+
+.game-card__content p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.game-card__footer {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.game-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-gold);
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.game-card__link:hover {
+  color: var(--color-gold-hover);
+}
+
 .placeholder-panel {
   max-width: 760px;
   padding: clamp(28px, 6vw, 54px);
@@ -545,6 +657,10 @@ input:focus-visible {
   }
 
   .feature-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .games-grid {
     grid-template-columns: 1fr;
   }
 

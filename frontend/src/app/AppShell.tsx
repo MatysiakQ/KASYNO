@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet } from 'react-router-dom'
 import { useAuth } from '../features/auth/useAuth'
 
 const navigation = [
+  { to: '/games', label: 'Lobby' },
   { to: '/roulette', label: 'Ruletka' },
   { to: '/slots', label: 'Automat' },
   { to: '/wallet', label: 'Portfel' },
