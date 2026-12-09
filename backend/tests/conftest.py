@@ -3,7 +3,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import Engine, create_engine
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -13,7 +13,7 @@ from app.main import app
 
 
 @pytest.fixture
-def db() -> Iterator[Session]:
+def engine() -> Iterator[Engine]:
     url = os.getenv("TEST_DATABASE_URL", "sqlite://")
     kwargs = (
         {"connect_args": {"check_same_thread": False}, "poolclass": StaticPool}
@@ -22,10 +22,15 @@ def db() -> Iterator[Session]:
     )
     engine = create_engine(url, **kwargs)
     Base.metadata.create_all(engine)
-    with Session(engine, expire_on_commit=False) as session:
-        yield session
+    yield engine
     Base.metadata.drop_all(engine)
     engine.dispose()
+
+
+@pytest.fixture
+def db(engine: Engine) -> Iterator[Session]:
+    with Session(engine, expire_on_commit=False) as session:
+        yield session
 
 
 @pytest.fixture

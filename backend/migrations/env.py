@@ -5,6 +5,7 @@ from app.core.config import get_settings
 from app.db.base import Base
 from app.modules.auth.models import LoginSession  # noqa: F401
 from app.modules.users.models import User  # noqa: F401
+from app.modules.wallet.models import GameRound, Wallet, WalletTransaction  # noqa: F401
 
 if context.is_offline_mode():
     context.configure(
