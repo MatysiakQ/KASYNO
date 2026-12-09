@@ -5,8 +5,8 @@ import pytest
 from app.modules.roulette.payouts import RouletteBet
 from app.modules.roulette.service import (
     MAX_TOTAL_STAKE_GROSZ,
-    play_round,
     play_roulette,
+    play_round,
 )
 
 
