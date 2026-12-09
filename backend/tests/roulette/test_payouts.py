@@ -100,6 +100,7 @@ def test_corner_cannot_wrap_across_a_row_boundary():
     with pytest.raises(ValueError):
         validate_bet(RouletteBet("corner", (3, 4, 6, 7), 100))
 
+
 def test_all_generated_split_layouts_are_accepted():
     from app.modules.roulette.payouts import SPLITS
 
