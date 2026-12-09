@@ -1,5 +1,4 @@
 """Cryptographically secure result generation for European roulette."""
-from __future__ import annotations
 
 import secrets
 
