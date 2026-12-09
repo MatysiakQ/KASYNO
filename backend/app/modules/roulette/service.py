@@ -18,11 +18,7 @@ def play_roulette(
     bets: tuple[RouletteBet, ...],
     idempotency_key: UUID,
 ) -> dict[str, object]:
-    """Delegate balance checks and atomic settlement to the wallet adapter.
-
-    All bets and limits are validated before the wallet is called. The wallet
-    contract requires checking available funds before invoking resolve().
-    """
+    """Delegate balance checks and atomic settlement to the wallet adapter."""
     if not bets or len(bets) > MAX_BETS_PER_SPIN:
         raise ValueError("A spin must contain between 1 and 100 bets")
 
@@ -40,11 +36,7 @@ def play_roulette(
             "rules_version": "european-v1",
             "result": result,
             "bets": [
-                {
-                    "kind": bet.kind,
-                    "selection": bet.selection,
-                    "stake_grosz": bet.stake_grosz,
-                }
+                {"kind": bet.kind, "selection": bet.selection, "stake_grosz": bet.stake_grosz}
                 for bet in bets
             ],
             "total_stake_grosz": total_stake,
