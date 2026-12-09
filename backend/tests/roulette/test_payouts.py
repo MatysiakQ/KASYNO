@@ -83,6 +83,7 @@ def test_multiple_winning_bets_are_summed():
 def test_losing_bet_returns_zero():
     assert gross_payout((RouletteBet("straight", (7,), 100),), 8) == 0
 
+
 @pytest.mark.parametrize(
     ("bet", "number"),
     [
