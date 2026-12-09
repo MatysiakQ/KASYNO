@@ -1,5 +1,6 @@
 """Wallet-bound application service for European roulette."""
-from __future__ import annotations
+
+from __future__/ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
