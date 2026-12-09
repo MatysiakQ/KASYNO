@@ -127,3 +127,11 @@ def test_all_generated_six_line_layouts_are_accepted():
 
     for numbers in SIX_LINES:
         validate_bet(RouletteBet("six_line", tuple(sorted(numbers)), 1))
+
+
+
+def test_european_wheel_order_contains_each_pocket_once():
+    from app.modules.roulette.payouts import WHEEL_ORDER
+
+    assert len(WHEEL_ORDER) == 37
+    assert set(WHEEL_ORDER) == set(range(37))
