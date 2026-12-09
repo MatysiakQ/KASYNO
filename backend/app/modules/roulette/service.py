@@ -65,7 +65,7 @@ def play_roulette(
         raise ValueError("Total stake exceeds the configured limit")
 
     def resolve() -> tuple[dict[str, object], int]:
-        outcome = play_round(bets)
+        outcome = play_round(bets, result_generator=spin)
         public_result: dict[str, object] = {
             "rules_version": "european-v1",
             "result": outcome.result,
