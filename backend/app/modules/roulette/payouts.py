@@ -34,7 +34,8 @@ STREETS.update({frozenset((0, 1, 2)), frozenset((0, 2, 3))})
 # A corner starts in the leftmost column of a two-row, two-column block.
 CORNERS = {
     frozenset((n, n + 1, n + 3, n + 4))
-    for n in range(1, 34, 3)
+    for n in range(1, 34)
+    if n % 3 != 0
 }
 
 SIX_LINES = {
