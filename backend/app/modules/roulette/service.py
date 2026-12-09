@@ -6,6 +6,7 @@ use the wallet owner's agreed transaction and idempotency contract.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 
 from app.modules.roulette.engine import spin
 from app.modules.roulette.payouts import RouletteBet, gross_payout, validate_bet
@@ -32,9 +33,6 @@ def play_round(
         gross_payout_grosz=payout,
         net_result_grosz=payout - stake,
     )
-
-
-from dataclasses import dataclass
 
 
 @dataclass(frozen=True, slots=True)
