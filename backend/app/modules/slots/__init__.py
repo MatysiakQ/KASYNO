@@ -1,0 +1,1 @@
+"""Slot machine domain module."""
