@@ -1,6 +1,6 @@
 """Pure slot engine. It has no database, wallet, HTTP or frontend dependency."""
 
-from __future__/ import annotations
+from __future__ import annotations
 
 import secrets
 from collections.abc import Callable
@@ -54,7 +54,5 @@ def evaluate(
     middle = grid[1]
     if middle[0] != middle[1] or middle[1] != middle[2]:
         return 0
-    multipliers = {
-        symbol.code: symbol.triple_gross_multiplier for symbol in paytable.symbols
-    }
+    multipliers = {symbol.code: symbol.triple_gross_multiplier for symbol in paytable.symbols}
     return stake_grosz * multipliers[middle[0]]
