@@ -1,45 +1,61 @@
-"""Domain orchestration for a single European roulette round.
-
-This module deliberately does not debit or credit a wallet. That integration must
-use the wallet owner's agreed transaction and idempotency contract.
-"""
+"""Wallet-bound application service for European roulette."""
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
+from uuid import UUID
 
+from app.modules.games.wallet_port import WalletPort
 from app.modules.roulette.engine import spin
 from app.modules.roulette.payouts import RouletteBet, gross_payout, validate_bet
 
+MAX_BETS_PER_SPIN = 100
+MAX_TOTAL_STAKE_GROSZ = 10_000_000  # provisional ceiling; confirm with product owner
 
-def play_round(
-    bets: tuple[RouletteBet, ...],
+
+def play_roulette(
+    wallet: WalletPort,
     *,
-    result_generator: Callable[[], int] = spin,
-) -> RouletteRound:
-    """Validate bets, generate a result and calculate the round's gross payout."""
-    if not bets:
-        raise ValueError("A roulette round must contain at least one bet")
+    user_id: UUID,
+    bets: tuple[RouletteBet, ...],
+    idempotency_key: UUID,
+) -> dict[str, object]:
+    """Delegate balance checks and atomic settlement to the wallet adapter.
+
+    All bets and limits are validated before the wallet is called. The wallet
+    contract requires checking available funds before invoking resolve().
+    """
+    if not bets or len(bets) > MAX_BETS_PER_SPIN:
+        raise ValueError("A spin must contain between 1 and 100 bets")
 
     for bet in bets:
         validate_bet(bet)
 
-    result = result_generator()
-    payout = gross_payout(bets, result)
-    stake = sum(bet.stake_grosz for bet in bets)
-    return RouletteRound(
-        result=result,
-        total_stake_grosz=stake,
-        gross_payout_grosz=payout,
-        net_result_grosz=payout - stake,
+    total_stake = sum(bet.stake_grosz for bet in bets)
+    if total_stake > MAX_TOTAL_STAKE_GROSZ:
+        raise ValueError("Total stake exceeds the configured limit")
+
+    def resolve() -> tuple[dict[str, object], int]:
+        result = spin()
+        payout = gross_payout(bets, result)
+        public_result: dict[str, object] = {
+            "rules_version": "european-v1",
+            "result": result,
+            "bets": [
+                {
+                    "kind": bet.kind,
+                    "selection": bet.selection,
+                    "stake_grosz": bet.stake_grosz,
+                }
+                for bet in bets
+            ],
+            "total_stake_grosz": total_stake,
+            "gross_payout_grosz": payout,
+        }
+        return public_result, payout
+
+    return wallet.settle_game(
+        user_id=user_id,
+        game="roulette",
+        stake_grosz=total_stake,
+        idempotency_key=idempotency_key,
+        resolve=resolve,
     )
-
-
-@dataclass(frozen=True, slots=True)
-class RouletteRound:
-    """Calculated round outcome; this is not a wallet transaction."""
-
-    result: int
-    total_stake_grosz: int
-    gross_payout_grosz: int
-    net_result_grosz: int
