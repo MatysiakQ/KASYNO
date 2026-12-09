@@ -128,3 +128,26 @@ def test_wallet_failure_is_propagated():
             bets=(RouletteBet("straight", (17,), 100),),
             idempotency_key=uuid4(),
         )
+
+
+def test_insufficient_funds_wallet_rejects_before_rng(monkeypatch):
+    called = False
+
+    def draw():
+        nonlocal called
+        called = True
+        return 17
+
+    class InsufficientFundsWallet:
+        def settle_game(self, **kwargs):
+            raise RuntimeError("insufficient funds")
+
+    monkeypatch.setattr("app.modules.roulette.service.spin", draw)
+    with pytest.raises(RuntimeError, match="insufficient funds"):
+        play_roulette(
+            InsufficientFundsWallet(),
+            user_id=uuid4(),
+            bets=(RouletteBet("straight", (17,), 100),),
+            idempotency_key=uuid4(),
+        )
+    assert called is False
