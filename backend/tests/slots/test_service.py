@@ -74,3 +74,42 @@ def test_play_slot_rejects_non_integer_stakes_before_wallet():
                 idempotency_key=uuid4(),
             )
     assert wallet.calls is None
+
+
+def test_insufficient_funds_prevents_slot_rng(monkeypatch):
+    called = False
+
+    def draw(paytable):
+        nonlocal called
+        called = True
+        return (("cherry", "cherry", "cherry"),) * 3
+
+    class InsufficientFundsWallet:
+        def settle_game(self, **kwargs):
+            raise RuntimeError("insufficient funds")
+
+    monkeypatch.setattr("app.modules.slots.service.spin", draw)
+    with pytest.raises(RuntimeError, match="insufficient funds"):
+        play_slot(
+            InsufficientFundsWallet(),
+            user_id=uuid4(),
+            stake_grosz=MIN_STAKE_GROSZ,
+            idempotency_key=uuid4(),
+        )
+    assert called is False
+
+
+def test_invalid_paytable_is_rejected_before_wallet():
+    from dataclasses import replace
+
+    wallet = FakeWallet()
+    invalid = replace(SLOT_CLASSIC_V1, version=0)
+    with pytest.raises(ValueError):
+        play_slot(
+            wallet,
+            user_id=uuid4(),
+            stake_grosz=MIN_STAKE_GROSZ,
+            idempotency_key=uuid4(),
+            paytable=invalid,
+        )
+    assert wallet.calls is None
