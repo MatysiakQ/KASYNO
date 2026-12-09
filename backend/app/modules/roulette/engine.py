@@ -1,6 +1,7 @@
 """Cryptographically secure result generation for European roulette."""
 
 import secrets
+
 POCKET_COUNT = 37
 
 
