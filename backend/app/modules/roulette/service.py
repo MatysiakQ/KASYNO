@@ -1,6 +1,6 @@
 """Wallet-bound application service for European roulette."""
 
-from __future__/ import annotations
+from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -71,11 +71,7 @@ def play_roulette(
             "rules_version": "european-v1",
             "result": outcome.result,
             "bets": [
-                {
-                    "kind": bet.kind,
-                    "selection": bet.selection,
-                    "stake_grosz": bet.stake_grosz,
-                }
+                {"kind": bet.kind, "selection": bet.selection, "stake_grosz": bet.stake_grosz}
                 for bet in bets
             ],
             "total_stake_grosz": outcome.total_stake_grosz,
