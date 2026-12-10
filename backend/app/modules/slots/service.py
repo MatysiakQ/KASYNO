@@ -20,10 +20,7 @@ def play_slot(
     idempotency_key: UUID,
     paytable: SlotPaytable = SLOT_CLASSIC_V1,
 ) -> dict[str, object]:
-    if (
-        type(stake_grosz) is not int
-        or not MIN_STAKE_GROSZ <= stake_grosz <= MAX_STAKE_GROSZ
-    ):
+    if type(stake_grosz) is not int or not MIN_STAKE_GROSZ <= stake_grosz <= MAX_STAKE_GROSZ:
         raise ValueError("Stake is outside the configured slot limits")
     paytable.validate()
 
