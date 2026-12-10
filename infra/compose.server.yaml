@@ -48,7 +48,7 @@ services:
     restart: unless-stopped
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?required}
-    command: ["http", "--url=${NGROK_URL:?required}", "backend:8000"]
+    command: ["http", "--url=${NGROK_URL:?required}", "--log=stdout", "backend:8000"]
     ports: ["127.0.0.1:4040:4040"]  # panel ngrok tylko lokalnie: http://localhost:4040
     depends_on:
       backend:
