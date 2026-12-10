@@ -138,9 +138,9 @@ def validate_bet(bet: RouletteBet) -> None:
 def _wins(bet: RouletteBet, number: int) -> bool:
     selection = bet.selection
     if bet.kind == "straight":
-        return number == selection[0]  # type: ignore[index]
+        return number == selection[0]
     if bet.kind in {"split", "street", "corner", "six_line"}:
-        return number in selection  # type: ignore[operator]
+        return number in selection
     if number == 0:
         return False
     if bet.kind == "dozen":
