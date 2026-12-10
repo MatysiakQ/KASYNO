@@ -29,7 +29,14 @@ def spin(
 ) -> tuple[tuple[str, str, str], ...]:
     """Generate a 3x3 grid on the backend using a CSPRNG by default."""
     paytable.validate()
-    return tuple(tuple(_weighted_symbol(paytable, randbelow) for _ in range(3)) for _ in range(3))
+    return tuple(
+        (
+            _weighted_symbol(paytable, randbelow),
+            _weighted_symbol(paytable, randbelow),
+            _weighted_symbol(paytable, randbelow),
+        )
+        for _ in range(3)
+    )
 
 
 def evaluate(
