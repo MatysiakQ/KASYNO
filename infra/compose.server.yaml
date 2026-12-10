@@ -1,0 +1,71 @@
+# Serwer testowy zespołu: obrazy budowane lokalnie z repo, publiczny adres przez ngrok.
+# ngrok kieruje ruch do web:80 (frontend + /api do backendu) albo, bez frontendu, prosto do backend:8000.
+# Samodzielny plik (nie nakładka na compose.yaml). Uruchamia go infra/scripts/auto-update.sh.
+# Nic nie jest wystawione na porty hosta poza 127.0.0.1; ruch z internetu idzie tylko przez ngrok.
+name: kasyno-server
+services:
+  postgres:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: ${POSTGRES_DB:?required}
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  migrate:
+    image: kasyno-backend:${GIT_SHA:?set by auto-update.sh}
+    build: ../backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?required}
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+  backend:
+    image: kasyno-backend:${GIT_SHA:?set by auto-update.sh}
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?required}
+      CORS_ORIGINS: ${CORS_ORIGINS:?required}
+      SESSION_TTL_SECONDS: ${SESSION_TTL_SECONDS:-3600}
+      STARTING_BALANCE_GROSZ: ${STARTING_BALANCE_GROSZ:-0}
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  web:
+    # Uruchamiany tylko, gdy wdrażany kod ma frontend (auto-update.sh włącza profil).
+    profiles: ["frontend"]
+    image: kasyno-web:${WEB_SHA:-none}
+    build:
+      context: ${WEB_CONTEXT:-./web}
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+  ngrok:
+    image: ngrok/ngrok:latest
+    restart: unless-stopped
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?required}
+    command: ["http", "--url=${NGROK_URL:?required}", "--log=stdout", "${NGROK_TARGET:-backend:8000}"]
+    ports: ["127.0.0.1:4040:4040"]  # panel ngrok tylko lokalnie: http://localhost:4040
+volumes:
+  postgres-data:
