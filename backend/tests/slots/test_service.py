@@ -2,6 +2,7 @@ from uuid import uuid4
 
 import pytest
 
+from app.modules.slots.paytables import SLOT_CLASSIC_V1
 from app.modules.slots.service import MAX_STAKE_GROSZ, MIN_STAKE_GROSZ, play_slot
 
 
