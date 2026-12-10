@@ -51,7 +51,6 @@ services:
     build:
       context: ${WEB_CONTEXT:-./web}
     restart: unless-stopped
-    ports: ["127.0.0.1:8080:80"]
     depends_on:
       backend:
         condition: service_healthy
