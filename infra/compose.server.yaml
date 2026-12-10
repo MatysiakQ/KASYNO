@@ -1,4 +1,5 @@
-# Serwer testowy zespołu: obraz budowany lokalnie z repo, publiczny adres przez ngrok.
+# Serwer testowy zespołu: obrazy budowane lokalnie z repo, publiczny adres przez ngrok.
+# ngrok kieruje ruch do web:80 (frontend + /api do backendu) albo, bez frontendu, prosto do backend:8000.
 # Samodzielny plik (nie nakładka na compose.yaml). Uruchamia go infra/scripts/auto-update.sh.
 # Nic nie jest wystawione na porty hosta poza 127.0.0.1; ruch z internetu idzie tylko przez ngrok.
 name: kasyno-server
@@ -43,15 +44,28 @@ services:
       interval: 15s
       timeout: 5s
       retries: 5
+  web:
+    # Uruchamiany tylko, gdy wdrażany kod ma frontend (auto-update.sh włącza profil).
+    profiles: ["frontend"]
+    image: kasyno-web:${WEB_SHA:-none}
+    build:
+      context: ${WEB_CONTEXT:-./web}
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:80"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://localhost/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
   ngrok:
     image: ngrok/ngrok:latest
     restart: unless-stopped
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:?required}
-    command: ["http", "--url=${NGROK_URL:?required}", "--log=stdout", "backend:8000"]
+    command: ["http", "--url=${NGROK_URL:?required}", "--log=stdout", "${NGROK_TARGET:-backend:8000}"]
     ports: ["127.0.0.1:4040:4040"]  # panel ngrok tylko lokalnie: http://localhost:4040
-    depends_on:
-      backend:
-        condition: service_healthy
 volumes:
   postgres-data:

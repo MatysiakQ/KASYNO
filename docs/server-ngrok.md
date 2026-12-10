@@ -1,5 +1,7 @@
 # Serwer testowy zespołu (Docker + ngrok, auto-aktualizacja z gita)
 
+Pod jednym adresem ngrok działa frontend (React) i API: Caddy serwuje zbudowany frontend, a `/api`, `/docs`, `/openapi.json` i `/health` przekazuje do backendu. Backend bierzemy z `DEPLOY_BRANCH`, frontend z `FRONTEND_BRANCH` (domyślnie ta sama gałąź). Gdy w gałęzi frontendu nie ma `frontend/package.json`, ngrok kieruje prosto do backendu.
+
 Serwer domowy trzyma najnowszą wersję gałęzi `backend/site-foundation` pod stałym publicznym adresem ngrok. Co 2 minuty timer systemd uruchamia `infra/scripts/auto-update.sh`. Jeśli na gałęzi jest nowy commit, skrypt:
 
 1. przełącza kopię repo na ten commit,

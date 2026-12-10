@@ -10,5 +10,7 @@ Type=oneshot
 User=CHANGE_ME
 Environment=DEPLOY_ENV_FILE=/etc/kasyno/server.env
 Environment=DEPLOY_BRANCH=backend/site-foundation
+# Frontend z innej gałęzi niż backend (usuń, gdy oba będą w jednej):
+Environment=FRONTEND_BRANCH=frontend/site-foundation
 ExecStart=/opt/kasyno/infra/scripts/auto-update.sh
 TimeoutStartSec=20min
