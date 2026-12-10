@@ -26,9 +26,7 @@ def test_paytable_rejects_non_integer_weights_and_multipliers():
 
     invalid_multiplier = replace(
         SLOT_CLASSIC_V1,
-        symbols=(
-            replace(SLOT_CLASSIC_V1.symbols[0], triple_gross_multiplier=2.5),
-        ),
+        symbols=(replace(SLOT_CLASSIC_V1.symbols[0], triple_gross_multiplier=2.5),),
     )
     with pytest.raises(ValueError):
         invalid_multiplier.validate()
