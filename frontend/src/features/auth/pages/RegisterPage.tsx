@@ -11,7 +11,7 @@ export function RegisterPage() {
       <p className="eyebrow">Dołącz do KASYNO</p>
       <h1>Utwórz konto</h1>
       <p className="auth-intro">
-        Podaj adres e-mail i hasło. Hasło musi mieć od 12 do 128 znaków.
+        Załóż konto, podając adres e-mail i bezpieczne hasło.
       </p>
       <AuthForm
         mode="register"
