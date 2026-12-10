@@ -70,7 +70,6 @@ def theoretical_rtp(paytable: SlotPaytable) -> Fraction:
     paytable.validate()
     total_weight = sum(symbol.weight for symbol in paytable.symbols)
     numerator = sum(
-        symbol.weight**3 * symbol.triple_gross_multiplier
-        for symbol in paytable.symbols
+        symbol.weight**3 * symbol.triple_gross_multiplier for symbol in paytable.symbols
     )
     return Fraction(numerator, total_weight**3)
