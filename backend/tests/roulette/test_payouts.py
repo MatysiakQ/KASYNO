@@ -44,7 +44,6 @@ def test_zero_loses_outside_dozen_and_column_bets(bet, result):
         RouletteBet("split", (1, 36), 100),
         RouletteBet("split", (1, 1), 100),
         RouletteBet("street", (1, 2, 4), 100),
-        RouletteBet("corner", (2, 3, 5, 6), 100),
         RouletteBet("corner", (1, 2, 3, 4), 100),
         RouletteBet("six_line", (1, 2, 3, 4, 5, 7), 100),
         RouletteBet("straight", (37,), 100),
