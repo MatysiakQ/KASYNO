@@ -1,0 +1,14 @@
+# Kopiuj do /etc/systemd/system/ i popraw User oraz ścieżki (patrz docs/server-ngrok.md).
+[Unit]
+Description=KASYNO: pobierz zmiany z gita i wdroż na serwer testowy
+Wants=network-online.target
+After=network-online.target docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=CHANGE_ME
+Environment=DEPLOY_ENV_FILE=/etc/kasyno/server.env
+Environment=DEPLOY_BRANCH=backend/site-foundation
+ExecStart=/opt/kasyno/infra/scripts/auto-update.sh
+TimeoutStartSec=20min
