@@ -7,6 +7,8 @@ export interface Session {
 }
 
 export interface AuthContextValue {
+  accessToken: string | null
+  expireSession(token: string): void
   isAuthenticated: boolean
   user: UserRead | null
   login(credentials: Credentials): Promise<void>

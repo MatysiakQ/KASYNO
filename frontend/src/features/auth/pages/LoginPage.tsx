@@ -36,11 +36,11 @@ export function LoginPage() {
         mode="login"
         onSubmit={async (credentials) => {
           await login(credentials)
-          navigate('/', { replace: true })
+          navigate(['/slots', '/wallet', '/history'].includes(location.state?.from) ? location.state.from : '/games', { replace: true })
         }}
       />
       <p className="auth-switch">
-        Nie masz konta? <Link to="/register">Utwórz konto</Link>
+        Nie masz konta? <Link to="/register" state={{ from: location.state?.from }}>Utwórz konto</Link>
       </p>
     </section>
   )

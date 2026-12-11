@@ -34,6 +34,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const value = useMemo(
     () => ({
+      accessToken: session?.accessToken ?? null,
+      expireSession: (token: string) => setSession(current => current?.accessToken === token ? null : current),
       isAuthenticated: session !== null,
       user: session?.user ?? null,
       login,
