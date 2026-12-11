@@ -163,7 +163,7 @@ Parametry:
 - Baza danych: `kasyno_test`
 - Port hosta: `5433`
 - Stały wolumen: `/var/lib/postgresql/data`
-- Port PostgreSQL wewnątrz kontenera: `5432`
+- Port PostgreSQL wewnątrz kontenera: `5433`
 
 Powyższe polecenie przedstawia przykładową konfigurację. Nie stanowi docelowej konfiguracji produkcyjnej.
 
