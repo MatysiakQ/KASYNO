@@ -1,0 +1,78 @@
+:root {
+  --color-bg: #151915;
+  --color-text: #f5eedb;
+  --color-muted: #b7b9aa;
+  --color-border: #424a40;
+  --color-surface: #20271f;
+  --color-gold: #f0d496;
+}
+body { background: var(--color-bg); color: var(--color-text); }
+.site-header { background: #151915; }
+.brand { font: italic 700 2rem/1 Georgia,serif; letter-spacing: -.075em; gap: .55rem; }
+.brand-mark { border: 0; border-radius: 0; background: transparent; color: var(--color-gold); font: 2rem/1 Georgia,serif; width: auto; }
+.footer-signature { font: italic 1.55rem Georgia,serif; color: var(--color-text); text-decoration: none; }
+.footer-inner nav { display:flex; gap:1.6rem; }
+.footer-inner nav a { text-underline-offset:.2em; }
+.house-home { display:grid; gap:1.5rem; }
+.house-poster, .print-wheel { isolation:isolate; position:relative; overflow:hidden; background: #204638; }
+.house-poster { padding: clamp(2rem,6vw,5.25rem); min-height: 410px; display:grid; align-items:center; color:#fff1cd; }
+.house-poster::before, .print-wheel::before { content:''; pointer-events:none; position:absolute; inset:12px; border:1px solid #cdb57980; z-index:1; }
+.poster-copy { position:relative; z-index:2; max-width:51%; }
+.poster-copy h1 { margin:0; font: 500 clamp(3.2rem,6.6vw,6.3rem)/.95 Georgia,serif; letter-spacing:-.065em; }
+.poster-copy h1 em { font-weight:400; color:#f0d496; }
+.poster-copy p { margin:1.4rem 0 1.8rem; max-width:32ch; line-height:1.55; }
+.poster-actions { display:flex; align-items:center; flex-wrap:wrap; gap:1.3rem; }
+.poster-actions > a:last-child { color:inherit; text-underline-offset:.3em; }
+.poster-actions .button { border-radius:3px; gap:1.4rem; }
+.wheel-art { position:absolute; width:55%; aspect-ratio:1; right:-9%; top:50%; transform:translateY(-50%) rotate(-18deg); border-radius:50%; background:repeating-radial-gradient(circle,#715333 0 2%,#ba9963 2.2% 2.6%,#6a4a30 2.9% 3.4%); border:2px solid #ba9963; box-shadow:-12px 18px 0 #102c2370; }
+.wheel-rim { position:absolute; inset:5%; border:3px double #f2d89e; border-radius:50%; background:#4d3728; padding:2%; }
+.wheel-track { position:relative; width:100%; height:100%; border:1px solid #c5a873; border-radius:50%; }
+.wheel-track i { position:absolute; inset:0; text-align:center; transform:rotate(var(--angle)); padding-top:1%; color:#fff0cd; font:600 clamp(.7rem,1.35vw,1.35rem) Georgia,serif; }
+.wheel-bowl { position:absolute; inset:11%; display:grid; place-items:center; border-radius:50%; border:5px double #d6bd89; background:repeating-radial-gradient(circle,#77512f 0 4%,#7d5838 5% 7%,#735034 8% 11%); box-shadow:inset 0 0 0 7px #493726; }
+.wheel-spindle { width:48%; aspect-ratio:1; position:relative; transform:rotate(38deg); background:radial-gradient(circle,#fff0bd 0 6%,#bd965e 7% 13%,#674a31 14% 17%,transparent 18%); }
+.wheel-spindle::before,.wheel-spindle::after { content:''; position:absolute; top:46%; left:0; width:100%; height:8%; border-radius:100%; background:linear-gradient(#faeac3,#b99868 60%,#735432); z-index:-1; }
+.wheel-spindle::after { transform:rotate(90deg); }
+.wheel-ball { position:absolute; top:16%; left:16%; width:3%; aspect-ratio:1; border-radius:50%; background:#fff6de; box-shadow:1px 3px 4px #251b17; }
+.house-program,.game-program { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.4rem; }
+.house-program a { display:flex; align-items:center; gap:1rem; padding:1.4rem 0; border-block:1px solid var(--color-border); color:inherit; text-decoration:none; font:1.6rem Georgia,serif; }
+.house-program small { display:block; font: .85rem/1.8 system-ui,sans-serif; color:var(--color-muted); }
+.house-program i { margin-left:auto; color:var(--color-gold); }
+.program-mark { color:var(--color-gold); font:2rem Georgia,serif; }
+.red-ink { color:#f4a38d; font-style:italic; }
+.game-print { overflow:hidden; background:#ece3cd; color:#222d23; }
+.print-wheel,.game-print .marquee-art { height:clamp(170px,20vw,255px); min-height:0; }
+.print-wheel .wheel-art { width:68%; right:16%; top:87%; }
+.game-print .marquee-art { background:repeating-linear-gradient(45deg,#79392f 0 9px,#803e33 9px 18px); }
+.game-print .marquee-art i { width:17%; }
+.print-caption { padding:clamp(20px,3vw,34px); }
+.print-caption h2 { font:500 clamp(1.7rem,3vw,2.7rem)/1 Georgia,serif; letter-spacing:-.055em; }
+.print-caption p { margin:.75rem 0 1.25rem; line-height:1.5; }
+.print-caption a { display:inline-block; padding:.4rem 0; font-weight:700; text-underline-offset:.3em; }
+.house-program a:hover,.print-caption a:hover { text-decoration:underline; text-underline-offset:.25em; }
+.auth-panel { border-radius:4px; background:#202a22; border-top:4px solid var(--color-gold); }
+.auth-panel h1,.wallet-total strong { font-family:Georgia,serif; font-weight:500; }
+.wallet-total { background:#204638; border-left:4px double var(--color-gold); }
+.reels { border:5px double #e1bc7f; box-shadow:0 6px 0 #58402c; }
+@media (prefers-reduced-motion:no-preference) {
+  .reels[data-settled] span { animation:reel-stop .28s ease-out backwards; }
+  .reels[data-settled] span:nth-child(3n-1) { animation-delay:.08s; }
+  .reels[data-settled] span:nth-child(3n) { animation-delay:.16s; }
+  @keyframes reel-stop { from { opacity:.35; transform:translateY(-.35rem); } }
+}
+@media (max-width:680px) {
+  .house-poster { align-items:start; min-height:0; padding:2.1rem 1.65rem 10rem; }
+  .poster-copy { max-width:100%; }
+  .house-poster .wheel-art { top:auto; bottom:-12rem; width:23rem; right:-7rem; transform:rotate(-18deg); }
+  .house-program,.game-program { grid-template-columns:1fr; gap:.75rem; }
+  .house-program a { font-size:1.35rem; padding:1rem 0; }
+  .house-program a + a { border-top:0; }
+  .brand { font-size:1.55rem; }
+}
+.table-heading { position:relative; isolation:isolate; overflow:hidden; background:#204638; padding:clamp(1.75rem,4vw,3.8rem); }
+.table-heading h1 { position:relative; z-index:1; width:70%; color:#fff1cd; }
+.table-heading .wheel-art { width:38%; right:-6%; }
+.table-heading .wheel-track i { font-size:clamp(.45rem,.9vw,.9rem); }
+@media (max-width:680px) {
+  .house-poster { padding-bottom:11.5rem; }
+  .table-heading h1 { font-size:clamp(2rem,7vw,3rem); }
+}

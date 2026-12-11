@@ -28,9 +28,9 @@ export function AppShell() {
         <div className="header-inner">
           <Link className="brand" to="/" aria-label="KASYNO - strona główna">
             <span className="brand-mark" aria-hidden="true">
-              K
+              ♠
             </span>
-            <span>KASYNO</span>
+            <span>Kasyno</span>
           </Link>
           <nav className="main-nav" aria-label="Nawigacja główna">
             {navigation.map((item) => (
@@ -83,8 +83,8 @@ export function AppShell() {
       </main>
       <footer className="site-footer">
         <div className="footer-inner">
-          <span>KASYNO · Aplikacja w trakcie tworzenia</span>
-          <span className="footer-note">Wyniki gier rozstrzyga backend</span>
+          <Link className="footer-signature" to="/">Kasyno</Link>
+          <nav aria-label="Stopka"><Link to="/games">Lobby gier</Link><Link to="/wallet">Portfel</Link></nav>
         </div>
       </footer>
     </div>

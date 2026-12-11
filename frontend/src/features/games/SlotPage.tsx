@@ -51,7 +51,7 @@ export function SlotPage() {
     <Link to="/games">← Lobby gier</Link>
     <h1>Owocowy klasyk</h1>
     <p>Wygrywają trzy jednakowe symbole w środkowym rzędzie.</p>
-    <div className="reels" aria-label="Bębny automatu">
+    <div key={round?.roundId} data-settled={round ? true : undefined} className="reels" aria-label="Bębny automatu">
       {(round?.result.grid ?? Array.from({ length: 3 }, () => ['', '', ''])).flat().map((symbol, i) =>
         <span key={i} aria-label={labels[symbol] ?? 'Puste pole'}>{symbols[symbol] ?? '—'}</span>)}
     </div>

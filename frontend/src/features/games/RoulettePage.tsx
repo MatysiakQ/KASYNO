@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { WheelArt } from './WheelArt'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../shared/api/http'
 import { useSession } from '../auth/useSession'
@@ -52,7 +53,7 @@ export function RoulettePage() {
 
   return <section className="arcade roulette">
     <Link to="/games">← Lobby gier</Link>
-    <h1>Ruletka europejska</h1>
+    <header className="table-heading"><h1>Ruletka europejska</h1><WheelArt /></header>
     <div className="roulette-layout">
       <fieldset disabled={locked} className="bet-builder">
         <legend>Obstaw zakład</legend>

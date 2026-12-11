@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom'
 import { AuthProvider } from './features/auth/AuthProvider'
 import './index.css'
 import App from './App'
+import './house.css'
 
 const rootElement = document.getElementById('root')
 
