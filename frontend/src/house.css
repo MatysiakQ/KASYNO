@@ -76,3 +76,14 @@ body { background: var(--color-bg); color: var(--color-text); }
   .house-poster { padding-bottom:11.5rem; }
   .table-heading h1 { font-size:clamp(2rem,7vw,3rem); }
 }
+.account-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: clamp(1.2rem,4vw,3rem); align-items: start; }
+.account-profile { padding: clamp(1.4rem,3vw,2.4rem); background: #eae1ca; color: #23392c; }
+.profile-seal { display: grid; place-items: center; width: 3rem; height: 3rem; margin-bottom: 1.5rem; border: 3px double #778368; border-radius: 50%; font: 1.75rem Georgia,serif; }
+.account h2 { font: 500 1.75rem Georgia,serif; }
+.account-profile dl { margin: 1.4rem 0; }
+.account-profile dt { color: #4a574a; font-size: .85rem; }
+.account-profile dd { margin: .25rem 0 1rem; overflow-wrap: anywhere; }
+.account-profile .button { background: #224535; color: #fff3d4; }
+.account-ledger { display: grid; gap: 1rem; }
+.account-ledger .wallet-total strong { margin-top: .35rem; font-size: clamp(2.2rem,4vw,3.8rem); }
+@media (max-width:680px) { .account-layout { grid-template-columns: minmax(0,1fr); } }

@@ -8,7 +8,7 @@ import { GamesLobbyPage } from './features/games/GamesLobbyPage'
 import { HomePage } from './features/home/HomePage'
 import { LoginPage } from './features/auth/pages/LoginPage'
 import { RegisterPage } from './features/auth/pages/RegisterPage'
-import { FeaturePlaceholderPage } from './shared/components/FeaturePlaceholderPage'
+import { AccountPage } from './features/auth/AccountPage'
 
 export default function App() {
   return (
@@ -19,20 +19,12 @@ export default function App() {
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route element={<SessionRoutes />}>
+          <Route path="account" element={<AccountPage />} />
           <Route path="roulette" element={<RoulettePage />} />
           <Route path="slots" element={<SlotPage />} />
           <Route path="wallet" element={<WalletPage />} />
           <Route path="history" element={<WalletPage />} />
         </Route>
-        <Route
-          path="account"
-          element={
-            <FeaturePlaceholderPage
-              title="Konto"
-              description="Ustawienia konta będą dostępne po ustaleniu i wdrożeniu ich kontraktu backendowego."
-            />
-          }
-        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

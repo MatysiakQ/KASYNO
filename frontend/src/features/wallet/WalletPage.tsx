@@ -17,7 +17,7 @@ export function WalletPage() {
   </section>
 }
 
-function Ledger({ offset, move }: { offset: number; move(offset: number): void }) {
+export function Ledger({ offset = 0, move }: { offset?: number; move?(offset: number): void }) {
   const [params] = useSearchParams()
   const selectedRound = params.get('round')
   const { token, expireSession } = useSession()
@@ -41,15 +41,15 @@ function Ledger({ offset, move }: { offset: number; move(offset: number): void }
   if (!data) return <p role="status">Pobieranie portfela…</p>
   return <>
     <div className="wallet-total">Dostępne saldo<strong>{formatMoney(data.balance)}</strong></div>
-    <h2>Historia operacji</h2>
+    <h2>{move ? 'Historia operacji' : 'Ostatnie operacje'}</h2>
     {!data.rows.length && <p>Brak operacji na tej stronie.</p>}
-    <ul className="ledger">{data.rows.slice(0, pageSize).map(row =>
+    <ul className="ledger">{data.rows.slice(0, move ? pageSize : 3).map(row =>
       <li key={row.id}><div><strong>{names[row.type] ?? row.type}</strong>
         {row.operation_id === selectedRound && <small className="round-marker">Wybrana runda ruletki</small>}
         <small>{new Date(row.created_at).toLocaleString('pl-PL')}</small></div>
         <div><strong>{formatMoney(row.amount_grosz)}</strong><small>Saldo po operacji {formatMoney(row.balance_after_grosz)}</small></div></li>
     )}</ul>
-    {(offset > 0 || data.rows.length > pageSize) && <nav aria-label="Strony historii" className="welcome-actions">
+    {move && (offset > 0 || data.rows.length > pageSize) && <nav aria-label="Strony historii" className="welcome-actions">
       <button disabled={!offset} onClick={() => move(offset - pageSize)}>Poprzednia</button>
       <button disabled={data.rows.length <= pageSize} onClick={() => move(offset + pageSize)}>Następna</button>
     </nav>}
