@@ -31,7 +31,7 @@ jobs:
       - name: Detect backend in the proposed merge
         id: scope
         run: |
-          if [[ -d backend ]] || git cat-file -e HEAD^1:backend 2>/dev/null; then
+          if [[ -d backend ]]; then
             echo 'backend=true' >> "$GITHUB_OUTPUT"
           fi
       - uses: astral-sh/setup-uv@v6
