@@ -22,6 +22,9 @@ Migracje wykonuje osobny kontener przed startem API. Lokalne dane demonstracyjne
 - `GET /api/v1/users/me` — dane zalogowanego użytkownika.
 - `GET /api/v1/wallet` — saldo zalogowanego gracza w groszach (`{"balance_grosz": 0, "currency": "PLN"}`).
 - `GET /api/v1/wallet/transactions?limit=50&offset=0` — historia operacji portfela, od najnowszej.
+- `POST /api/v1/games/roulette/spin` — `{"bets": [{"kind": "straight", "selection": [7], "stake_grosz": 100}, {"kind": "red_black", "selection": "red", "stake_grosz": 50}]}`.
+- `POST /api/v1/games/slots/spin` — `{"stake_grosz": 100}` (min. 20).
+- Oba wymagają logowania i nagłówka `Idempotency-Key: <UUID>` (nowy na każdy spin, ten sam przy ponowieniu). Odpowiedź: `roundId`, `game`, `bet`, `result`, `payout`, `balance`, `createdAt`. Błędy: 409 brak środków lub klucz użyty do innego zakładu, 422 nieprawidłowy zakład lub stawka.
 - `GET /health/live` i `/health/ready` — stan procesu i połączenia z bazą.
 
 Do chronionych endpointów przekazuj `Authorization: Bearer <access_token>`. Token przechowuj w pamięci frontendu; odświeżenie strony wymaga ponownego logowania. Brak refresh tokenów i cookies. Baza zawiera tylko SHA-256 tokena i hasło haszowane Argon2. Sesje mają stały czas ważności i sprawdzają aktywność konta.
