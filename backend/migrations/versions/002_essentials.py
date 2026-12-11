@@ -1,4 +1,5 @@
-"""User profiles, wallets and payments."""
+
+"""User profiles, wallets, games and payments."""
 
 import sqlalchemy as sa
 from alembic import op
@@ -14,11 +15,21 @@ def upgrade() -> None:
     op.create_table(
         "user_profiles",
         sa.Column("user_id", sa.Uuid(), nullable=False),
-        sa.Column("display_name", sa.String(50), nullable=True),
+        sa.Column("display_name", sa.String(50), nullable=False),
         sa.Column("phone", sa.String(32), nullable=True),
         sa.Column("phone_verified_at", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        ),
         sa.ForeignKeyConstraint(
             ["user_id"],
             ["users.id"],
@@ -30,8 +41,18 @@ def upgrade() -> None:
     op.create_table(
         "wallets",
         sa.Column("user_id", sa.Uuid(), nullable=False),
-        sa.Column("balance_grosz", sa.BigInteger(), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "balance_grosz",
+            sa.BigInteger(),
+            nullable=False,
+            server_default=sa.text("0"),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        ),
         sa.CheckConstraint(
             "balance_grosz >= 0",
             name="ck_wallets_balance_non_negative",
@@ -52,11 +73,15 @@ def upgrade() -> None:
         sa.Column("amount_grosz", sa.BigInteger(), nullable=False),
         sa.Column("balance_after_grosz", sa.BigInteger(), nullable=False),
         sa.Column("operation_id", sa.Uuid(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        ),
         sa.CheckConstraint(
             "type IN ("
-            "'signup_bonus', 'game_stake', 'game_payout', "
-            "'deposit', 'deposit_refund', 'chargeback', 'admin_adjustment'"
+            "'signup_bonus', 'game_stake', 'game_payout', 'deposit'"
             ")",
             name="ck_wallet_transactions_type",
         ),
@@ -75,6 +100,7 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id"),
     )
+
     op.create_index(
         "ix_wallet_transactions_user_id_created_at",
         "wallet_transactions",
@@ -94,10 +120,30 @@ def upgrade() -> None:
         sa.Column("provider_transaction_id", sa.String(255), nullable=True),
         sa.Column("idempotency_key", sa.Uuid(), nullable=False),
         sa.Column("amount_grosz", sa.BigInteger(), nullable=False),
-        sa.Column("currency", sa.String(3), nullable=False),
-        sa.Column("status", sa.String(20), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-        sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "currency",
+            sa.String(3),
+            nullable=False,
+            server_default=sa.text("'PLN'"),
+        ),
+        sa.Column(
+            "status",
+            sa.String(20),
+            nullable=False,
+            server_default=sa.text("'pending'"),
+        ),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        ),
+        sa.Column(
+            "updated_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        ),
         sa.Column("paid_at", sa.DateTime(timezone=True), nullable=True),
         sa.CheckConstraint(
             "amount_grosz > 0",
@@ -127,6 +173,7 @@ def upgrade() -> None:
             name="uq_payment_provider_transaction",
         ),
     )
+
     op.create_index(
         "ix_payment_transactions_user_id_created_at",
         "payment_transactions",
@@ -147,7 +194,12 @@ def upgrade() -> None:
             sa.JSON().with_variant(postgresql.JSONB(), "postgresql"),
             nullable=False,
         ),
-        sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
+        sa.Column(
+            "created_at",
+            sa.DateTime(timezone=True),
+            nullable=False,
+            server_default=sa.func.now(),
+        ),
         sa.CheckConstraint(
             "stake_grosz > 0",
             name="ck_game_rounds_stake_positive",
@@ -168,6 +220,7 @@ def upgrade() -> None:
             name="uq_game_rounds_user_idempotency",
         ),
     )
+
     op.create_index(
         "ix_game_rounds_user_id_created_at",
         "game_rounds",
