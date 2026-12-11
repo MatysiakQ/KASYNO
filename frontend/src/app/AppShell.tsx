@@ -4,10 +4,7 @@ import { useAuth } from '../features/auth/useAuth'
 
 const navigation = [
   { to: '/games', label: 'Lobby' },
-  { to: '/roulette', label: 'Ruletka' },
-  { to: '/slots', label: 'Automat' },
   { to: '/wallet', label: 'Portfel' },
-  { to: '/history', label: 'Historia' },
 ]
 
 export function AppShell() {

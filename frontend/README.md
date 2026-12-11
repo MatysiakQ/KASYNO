@@ -39,4 +39,6 @@ Klient auth odwzorowuje aktualne kontrakty:
 - `POST /auth/logout`: naglowek `Authorization: Bearer <access_token>`,
 - `GET /users/me`: `id`, `email`, `is_active`.
 
-Token jest przechowywany tylko w pamięci aplikacji. Odświeżenie strony wymaga ponownego logowania. Nie ma refresh tokenów ani ciasteczek. Gry, portfel, płatności i panel administratora pozostają niedostępnymi obszarami do implementacji po uzgodnieniu kontraktów backendu.
+Token jest przechowywany tylko w pamięci aplikacji. Odświeżenie strony wymaga ponownego logowania. Nie ma refresh tokenów ani ciasteczek. Lobby (/games) prowadzi do automatu 3×3. Trasy /slots, /wallet i /history wymagają zalogowania. API gry i portfela jest dostępne na gałęzi backend/site-foundation. Uruchom ten backend na porcie 8000, aby przetestować pełną ścieżkę.
+
+Automat wysyła stawkę w groszach do POST /api/v1/games/slots/spin. Po niepotwierdzonym żądaniu ponawia tę samą rundę z tym samym Idempotency-Key. Karta przeglądarki zachowuje identyfikator nierozstrzygniętego żądania i jego stawkę dla danego użytkownika. Portfel odczytuje saldo i stronicowaną historię z /api/v1/wallet i /api/v1/wallet/transactions. Nowe konto ma domyślnie zerowe saldo. Do testu rozliczenia użyj konta ze środkami w izolowanym środowisku testowym.

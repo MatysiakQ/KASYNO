@@ -1,3 +1,6 @@
+import { SessionRoutes } from './features/auth/SessionRoutes'
+import { SlotPage } from './features/games/SlotPage'
+import { WalletPage } from './features/wallet/WalletPage'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './app/AppShell'
 import { GamesLobbyPage } from './features/games/GamesLobbyPage'
@@ -23,33 +26,11 @@ export default function App() {
             />
           }
         />
-        <Route
-          path="slots"
-          element={
-            <FeaturePlaceholderPage
-              title="Automat"
-              description="Wynik i rozliczenie spinów będą pochodzić wyłącznie z backendu."
-            />
-          }
-        />
-        <Route
-          path="wallet"
-          element={
-            <FeaturePlaceholderPage
-              title="Portfel"
-              description="Saldo i historia operacji będą widoczne po wdrożeniu portfela. Ta strona nie pokazuje danych demonstracyjnych."
-            />
-          }
-        />
-        <Route
-          path="history"
-          element={
-            <FeaturePlaceholderPage
-              title="Historia"
-              description="Historia rund i transakcji pojawi się po udostępnieniu odpowiednich endpointów."
-            />
-          }
-        />
+        <Route element={<SessionRoutes />}>
+          <Route path="slots" element={<SlotPage />} />
+          <Route path="wallet" element={<WalletPage />} />
+          <Route path="history" element={<WalletPage />} />
+        </Route>
         <Route
           path="account"
           element={
