@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useSession } from '../auth/useSession'
 import { ApiError } from '../../shared/api/http'
 import { formatMoney, pageSize, readBalance, readHistory, type Transaction } from './api'
@@ -18,6 +18,8 @@ export function WalletPage() {
 }
 
 function Ledger({ offset, move }: { offset: number; move(offset: number): void }) {
+  const [params] = useSearchParams()
+  const selectedRound = params.get('round')
   const { token, expireSession } = useSession()
   const [data, setData] = useState<{ balance: number; rows: Transaction[] }>()
   const [failed, setFailed] = useState(false)
@@ -43,6 +45,7 @@ function Ledger({ offset, move }: { offset: number; move(offset: number): void }
     {!data.rows.length && <p>Brak operacji na tej stronie.</p>}
     <ul className="ledger">{data.rows.slice(0, pageSize).map(row =>
       <li key={row.id}><div><strong>{names[row.type] ?? row.type}</strong>
+        {row.operation_id === selectedRound && <small className="round-marker">Wybrana runda ruletki</small>}
         <small>{new Date(row.created_at).toLocaleString('pl-PL')}</small></div>
         <div><strong>{formatMoney(row.amount_grosz)}</strong><small>Saldo po operacji {formatMoney(row.balance_after_grosz)}</small></div></li>
     )}</ul>

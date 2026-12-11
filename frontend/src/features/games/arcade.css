@@ -22,3 +22,21 @@
 .ledger small { display:block; margin-top:.3rem; }
 .ledger li div:last-child { text-align:right; }
 @media (max-width:680px) { .marquee { grid-template-columns:1fr; } .marquee-art { min-height:185px; } .marquee-art i { max-width:76px; } }
+.roulette-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.bet-builder, .ticket { display: grid; align-content: start; gap: 1rem; padding: clamp(1rem, 3vw, 2rem); margin: 0; min-width: 0; border-radius: 12px; }
+.bet-builder { border: 1px solid #547767; background: #19392f; }
+.bet-builder legend { font: 600 1.35rem Georgia, serif; padding: 0 .4rem; }
+.bet-builder label { display: grid; gap: .35rem; }
+.bet-builder select { font: inherit; padding: .7rem; border-radius: .4rem; color: #172a21; background: #f0eadb; }
+.ticket { background: var(--color-surface); border: 1px solid var(--color-border); }
+.ticket ol { margin: 0; padding: 0; list-style: none; }
+.ticket li { display: flex; justify-content: space-between; gap: .5rem; align-items: center; padding: .5rem 0; border-bottom: 1px solid var(--color-border); }
+.roulette-result { display: flex; align-items: center; flex-wrap: wrap; gap: 1.5rem; padding: 1.5rem; border-block: 1px solid var(--color-border); }
+.roulette-result p { margin: .4rem 0; }
+.winning-number { display: grid; place-items: center; border: 4px double var(--color-gold); border-radius: 50%; width: 5rem; height: 5rem; font: bold 2.4rem Georgia, serif; }
+.ledger .round-marker { color: var(--color-gold); }
+@media (prefers-reduced-motion: no-preference) {
+  .winning-number { animation: reveal-number .45s ease-out; }
+  @keyframes reveal-number { from { transform: rotate(-40deg) scale(.8); opacity: .4; } }
+}
+@media (max-width: 680px) { .roulette-layout { grid-template-columns: minmax(0,1fr); } }

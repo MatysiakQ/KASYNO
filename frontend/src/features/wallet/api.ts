@@ -6,6 +6,7 @@ export const formatMoney = (grosz: number) =>
 export interface Transaction {
   id: string
   type: string
+  operation_id: string
   amount_grosz: number
   balance_after_grosz: number
   created_at: string

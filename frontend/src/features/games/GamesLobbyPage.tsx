@@ -15,7 +15,7 @@ export function GamesLobbyPage() {
           <Link className="button button--primary" to="/slots">{isAuthenticated ? 'Otwórz automat' : 'Zaloguj się i zagraj'} →</Link>
         </div>
       </article>
-      <div className="upcoming"><h2>Ruletka europejska</h2><span>W przygotowaniu</span></div>
+      <div className="upcoming"><h2>Ruletka europejska</h2><Link className="button button--secondary" to="/roulette">Przejdź do stołu →</Link></div>
     </section>
   )
 }

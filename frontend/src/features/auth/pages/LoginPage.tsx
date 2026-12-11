@@ -36,7 +36,7 @@ export function LoginPage() {
         mode="login"
         onSubmit={async (credentials) => {
           await login(credentials)
-          navigate(['/slots', '/wallet', '/history'].includes(location.state?.from) ? location.state.from : '/games', { replace: true })
+          navigate(['/roulette', '/slots', '/wallet', '/history'].includes(location.state?.from) ? location.state.from : '/games', { replace: true })
         }}
       />
       <p className="auth-switch">

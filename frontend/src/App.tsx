@@ -1,3 +1,4 @@
+import { RoulettePage } from './features/games/RoulettePage'
 import { SessionRoutes } from './features/auth/SessionRoutes'
 import { SlotPage } from './features/games/SlotPage'
 import { WalletPage } from './features/wallet/WalletPage'
@@ -17,16 +18,8 @@ export default function App() {
         <Route path="games" element={<GamesLobbyPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
-        <Route
-          path="roulette"
-          element={
-            <FeaturePlaceholderPage
-              title="Ruletka"
-              description="Ruletka europejska zostanie podłączona po przygotowaniu kontraktu gry po stronie backendu."
-            />
-          }
-        />
         <Route element={<SessionRoutes />}>
+          <Route path="roulette" element={<RoulettePage />} />
           <Route path="slots" element={<SlotPage />} />
           <Route path="wallet" element={<WalletPage />} />
           <Route path="history" element={<WalletPage />} />
