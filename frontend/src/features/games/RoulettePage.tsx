@@ -6,6 +6,8 @@ import { useSession } from '../auth/useSession'
 import { formatMoney } from '../wallet/api'
 import { betLabel, markets, readTicket, settleRoulette, type Bet, type RouletteRound } from './roulette'
 
+const redNumbers = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36])
+
 export function RoulettePage() {
   const { token, userId, handleError } = useSession()
   const storageKey = 'roulette-round:' + userId
@@ -21,6 +23,13 @@ export function RoulettePage() {
   const market = markets[marketIndex]
   const total = bets.reduce((sum, bet) => sum + bet.stake_grosz, 0)
   const locked = busy || !!pending
+
+  function addBet(selection: Bet['selection']) {
+    if (locked) return
+    setError('')
+    const bet = { kind: market.kind, selection, stake_grosz: stake }
+    setBets(current => current.length < 100 ? [...current, bet] : current)
+  }
 
   async function submit() {
     if (lock.current || !bets.length) return
@@ -61,16 +70,31 @@ export function RoulettePage() {
           setMarket(Number(event.target.value))
           setChoice(0)
         }}>{markets.map((item, i) => <option key={item.kind} value={i}>{item.title}</option>)}</select></label>
-        <label>Pole<select value={choiceIndex} onChange={event => setChoice(Number(event.target.value))}>
-          {market.choices.map((item, i) => <option key={item.label} value={i}>{item.label}</option>)}
-        </select></label>
-        <label>Stawka<select value={stake} onChange={event => setStake(Number(event.target.value))}>
-          {[20, 100, 200, 500, 1000].map(value => <option key={value} value={value}>{formatMoney(value)}</option>)}
-        </select></label>
-        <button className="button button--secondary" disabled={bets.length >= 100} onClick={() => {
-          setError('')
-          setBets([...bets, { kind: market.kind, selection: market.choices[choiceIndex].selection, stake_grosz: stake }])
-        }}>Dodaj do kuponu</button>
+        <div className="chip-tray" role="group" aria-label="Wartość żetonu">
+          {[20, 100, 200, 500, 1000].map(value =>
+            <button type="button" key={value} aria-pressed={stake === value} onClick={() => setStake(value)}>
+              {formatMoney(value)}
+            </button>)}
+        </div>
+        {market.kind === 'straight' ? <>
+          <p>Wybierz żeton i kliknij numer, aby dodać zakład.</p>
+          <div className="number-table" role="group" aria-label="Numery ruletki">
+            {market.choices.map(({ selection, label }) => {
+              const number = Number(label)
+              const placed = bets.some(bet => bet.kind === 'straight' && bet.selection[0] === number)
+              return <button key={number} type="button" disabled={bets.length >= 100}
+                data-color={number === 0 ? 'green' : redNumbers.has(number) ? 'red' : 'black'}
+                data-placed={placed || undefined} aria-label={'Obstaw numer ' + number}
+                onClick={() => addBet(selection)}>{number}</button>
+            })}
+          </div>
+        </> : <>
+          <label>Pole<select value={choiceIndex} onChange={event => setChoice(Number(event.target.value))}>
+            {market.choices.map((item, i) => <option key={item.label} value={i}>{item.label}</option>)}
+          </select></label>
+          <button type="button" className="button button--secondary" disabled={bets.length >= 100}
+            onClick={() => addBet(market.choices[choiceIndex].selection)}>Dodaj do kuponu</button>
+        </>}
         {bets.length >= 100 && <p>Kupon mieści maksymalnie 100 zakładów.</p>}
       </fieldset>
       <section className="ticket"><h2>Twój kupon</h2>
