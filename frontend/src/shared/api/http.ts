@@ -52,8 +52,11 @@ export async function apiRequest(
     headers.set('Authorization', `Bearer ${accessToken}`)
   }
 
+  const timeout = AbortSignal.timeout(15_000)
+  const signal = init.signal ? AbortSignal.any([init.signal, timeout]) : timeout
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...init,
+    signal,
     headers,
   })
 

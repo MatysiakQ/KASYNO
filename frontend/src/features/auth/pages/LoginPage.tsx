@@ -1,3 +1,4 @@
+import { loginDestination } from '../loginDestination'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../useAuth'
 import { AuthForm } from '../components/AuthForm'
@@ -37,7 +38,7 @@ export function LoginPage() {
         mode="login"
         onSubmit={async (credentials) => {
           await login(credentials)
-          navigate(['/account', '/roulette', '/slots', '/wallet', '/history'].includes(location.state?.from) ? location.state.from : '/account', { replace: true })
+          navigate(loginDestination(location.state?.from), { replace: true })
         }}
       />
       <p className="auth-switch">

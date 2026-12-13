@@ -1,3 +1,4 @@
+import { clearPendingRound } from './pendingRound'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ApiError } from '../../shared/api/http'
@@ -30,21 +31,23 @@ export function SlotPage() {
     lock.current = true
     setBusy(true)
     setError('')
+    const request = pending ?? { key: crypto.randomUUID(), stake }
     try {
-      const request = pending ?? { key: crypto.randomUUID(), stake }
       sessionStorage.setItem(storageKey, JSON.stringify(request))
       setPending(request)
       const settled = await spin(token, request.stake, request.key)
       setRound(settled)
-      sessionStorage.removeItem(storageKey)
+      clearPendingRound(storageKey, request.key)
       setPending(null)
     } catch (cause) {
       handleError(cause)
       if (cause instanceof ApiError && [409, 422].includes(cause.status)) {
-        sessionStorage.removeItem(storageKey)
+        clearPendingRound(storageKey, request.key)
         setPending(null)
         setError(cause.message === 'Insufficient funds' ? 'Saldo jest za niskie na ten zakład.' : 'Nie można rozliczyć tej stawki. Sprawdź portfel.')
-      } else setError('Nie udało się potwierdzić rundy. Spróbuj ponownie.')
+      } else setError(cause instanceof DOMException && cause.name === 'TimeoutError'
+        ? 'Serwer nie potwierdził rundy na czas. Sprawdź tę samą rundę ponownie.'
+        : 'Nie udało się potwierdzić rundy. Spróbuj ponownie.')
     } finally { lock.current = false; setBusy(false) }
   }
   return <section className="arcade slot-panel">

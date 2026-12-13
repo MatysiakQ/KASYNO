@@ -1,3 +1,4 @@
+import { clearPendingRound } from './pendingRound'
 import { useRef, useState } from 'react'
 import { WheelArt } from './WheelArt'
 import { Link } from 'react-router-dom'
@@ -36,23 +37,25 @@ export function RoulettePage() {
     lock.current = true
     setBusy(true)
     setError('')
+    const ticket = pending ?? { key: crypto.randomUUID(), bets }
     try {
-      const ticket = pending ?? { key: crypto.randomUUID(), bets }
       sessionStorage.setItem(storageKey, JSON.stringify(ticket))
       setPending(ticket)
       const result = await settleRoulette(token, ticket)
-      sessionStorage.removeItem(storageKey)
+      clearPendingRound(storageKey, ticket.key)
       setPending(null)
       setBets([])
       setRound(result)
     } catch (cause) {
       handleError(cause)
       if (cause instanceof ApiError && [409, 422].includes(cause.status)) {
-        sessionStorage.removeItem(storageKey)
+        clearPendingRound(storageKey, ticket.key)
         setPending(null)
         setError(cause.message === 'Insufficient funds' ? 'Brakuje środków na ten kupon.' : 'Kupon został odrzucony. Sprawdź zakłady.')
       } else {
-        setError('Nie udało się potwierdzić rundy. Spróbuj ponownie.')
+        setError(cause instanceof DOMException && cause.name === 'TimeoutError'
+        ? 'Serwer nie potwierdził rundy na czas. Sprawdź tę samą rundę ponownie.'
+        : 'Nie udało się potwierdzić rundy. Spróbuj ponownie.')
       }
     } finally {
       lock.current = false
