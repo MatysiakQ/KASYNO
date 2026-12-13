@@ -26,6 +26,7 @@ class TransactionType(enum.StrEnum):
     SIGNUP_BONUS = "signup_bonus"
     GAME_STAKE = "game_stake"
     GAME_PAYOUT = "game_payout"
+    DEPOSIT = "deposit"
 
 
 TRANSACTION_TYPES = ", ".join(f"'{t.value}'" for t in TransactionType)
