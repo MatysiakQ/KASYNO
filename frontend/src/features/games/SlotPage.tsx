@@ -1,3 +1,4 @@
+import './slot.css'
 import { clearPendingRound } from './pendingRound'
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -6,7 +7,8 @@ import { useSession } from '../auth/useSession'
 import { formatMoney, spin, type SlotRound } from '../wallet/api'
 
 interface PendingSpin { key: string; stake: number }
-const symbols: Record<string, string> = { cherry: '🍒', lemon: '🍋', bell: '🔔', seven: '7' }
+const previewGrid = [['bell', 'seven', 'lemon'], ['cherry', 'lemon', 'seven'], ['seven', 'cherry', 'bell']]
+const paytable = { cherry: 8, lemon: 10, bell: 18, seven: 20 }
 const labels: Record<string, string> = { cherry: 'Wiśnie', lemon: 'Cytryna', bell: 'Dzwonek', seven: 'Siódemka' }
 const stakes = [20, 100, 200, 500, 1000]
 
@@ -50,21 +52,37 @@ export function SlotPage() {
         : 'Nie udało się potwierdzić rundy. Spróbuj ponownie.')
     } finally { lock.current = false; setBusy(false) }
   }
-  return <section className="arcade slot-panel">
-    <Link to="/games">← Lobby gier</Link>
-    <h1>Owocowy klasyk</h1>
-    <p>Wygrywają trzy jednakowe symbole w środkowym rzędzie.</p>
-    <div key={round?.roundId} data-settled={round ? true : undefined} className="reels" aria-label="Bębny automatu">
-      {(round?.result.grid ?? Array.from({ length: 3 }, () => ['', '', ''])).flat().map((symbol, i) =>
-        <span key={i} aria-label={labels[symbol] ?? 'Puste pole'}>{symbols[symbol] ?? '—'}</span>)}
+  return <section className="slot-room">
+    <nav className="slot-nav" aria-label="Nawigacja automatu">
+      <Link to="/games">← Lobby gier</Link><Link to="/wallet">Portfel ↗</Link>
+    </nav>
+    <div className="slot-layout">
+      <div className="cabinet">
+        <header className="cabinet-sign"><h1>Owocowy <em>klasyk</em></h1></header>
+        <div className="slot-window">
+          <div className="slot-drums" key={round?.roundId} data-settled={!!round} aria-label={round ? 'Wynik rundy' : 'Podgląd bębnów'}>
+            {(round?.result.grid ?? previewGrid).flat().map((symbol, i) =>
+              <div className="slot-cell" key={i}><span role="img" aria-label={labels[symbol] ?? symbol}
+                className={'fruit fruit-' + symbol}>{symbol === 'seven' ? '7' : ''}</span></div>)}
+          </div>
+        </div>
+        <p className="cabinet-status" role="status">{busy ? 'Rozliczanie rundy…' : pending ? 'Runda czeka na potwierdzenie' :
+          round ? 'Ostatnia runda · Wypłata ' + formatMoney(round.payout) : 'Podgląd bębnów · wybierz stawkę'}</p>
+        <fieldset className="slot-stakes" disabled={busy || !!pending}><legend>Stawka za obrót</legend>
+          {stakes.map(value => <button key={value} aria-pressed={stake === value} onClick={() => setStake(value)}>{formatMoney(value)}</button>)}
+        </fieldset>
+        <button className="spin-key" disabled={busy} onClick={play}>{busy ? 'Rozliczanie…' : pending ? 'Sprawdź tę rundę' : 'Zakręć'}
+          <span aria-hidden="true"> ↻</span></button>
+        {error && <p className="form-message" role="alert">{error}</p>}
+      </div>
+      <aside className="payout-sheet">
+        <h2>Tabela wypłat</h2><p>Trzy takie same symbole na środkowej linii. Wypłata obejmuje stawkę.</p>
+        <dl>{Object.entries(paytable).map(([symbol, multiplier]) => <div key={symbol}>
+          <dt><span className={'fruit fruit-' + symbol} aria-hidden="true">{symbol === 'seven' ? '7' : ''}</span>{labels[symbol]}</dt>
+          <dd>×{multiplier}</dd></div>)}</dl>
+        {round && <p className="slot-balance">Saldo po rundzie <strong>{formatMoney(round.balance)}</strong></p>}
+        <Link to="/wallet">Przejdź do portfela →</Link>
+      </aside>
     </div>
-    <div className="spin-controls"><label>Stawka <select value={stake} disabled={busy || !!pending} onChange={event => setStake(Number(event.target.value))}>
-      {stakes.map(value => <option key={value} value={value}>{formatMoney(value)}</option>)}
-    </select></label>
-    <button className="button button--primary" onClick={play} disabled={busy}>{busy ? 'Rozliczanie…' : pending ? 'Sprawdź tę rundę' : 'Zakręć'}</button></div>
-    {error && <p role="alert">{error}</p>}
-    {pending && !busy && <p>Poprzednia runda czeka na potwierdzenie. Możesz sprawdzić jej wynik.</p>}
-    {round && <p role="status">Ostatnia runda · Wypłata {formatMoney(round.payout)} · Saldo {formatMoney(round.balance)}</p>}
-    <Link to="/wallet">Przejdź do portfela →</Link>
   </section>
 }

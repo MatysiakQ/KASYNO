@@ -1,0 +1,48 @@
+.slot-room { max-width: 1020px; margin: auto; }
+.slot-nav { display:flex; justify-content:space-between; margin-bottom:1.6rem; }
+.slot-nav a,.payout-sheet a { text-underline-offset:.25em; }
+.slot-layout { display:grid; grid-template-columns:minmax(0,1.9fr) minmax(0,1fr); align-items:start; gap:clamp(16px,3vw,40px); }
+.cabinet { padding:clamp(16px,3.8vw,48px); border:5px double #cbad78; border-radius:58px 58px 18px 18px; color:#fff1cf; background:radial-gradient(ellipse at 50% 0%,#a15240,#78372e 56%,#572b27); box-shadow:inset 0 0 0 5px #5d3029,0 6px 0 #45342a; }
+.cabinet-sign { text-align:center; margin:0 0 1.3rem; padding:.7rem 0 1.1rem; border-block:3px double #d6b57d; }
+.cabinet-sign h1 { margin:0; color:#ffebbe; font: bold clamp(2.1rem,4.7vw,4.9rem)/1 Georgia,serif; letter-spacing:-.06em; text-shadow:0 3px #643027; }
+.slot-window { position:relative; border:6px ridge #ccb485; border-radius:8px; background:#322b23; padding:3px; }
+.slot-window::after,.slot-window::before { content:''; position:absolute; z-index:1; top:50%; transform:translateY(-50%); border-block:7px solid transparent; }
+.slot-window::before { left:-5px; border-left:12px solid #ba422c; }
+.slot-window::after { right:-5px; border-right:12px solid #ba422c; }
+.slot-drums { overflow:hidden; display:grid; grid-template-columns:repeat(3,1fr); gap:0 4px; background:#61523f; }
+.slot-cell { min-height:clamp(46px,6.8vw,86px); display:grid; place-items:center; background:linear-gradient(#bcb297,#ece2c9); }
+.slot-cell:nth-child(n+4):nth-child(-n+6) { background:#fff1cd; border-block:1px solid #bba06c; }
+.slot-cell:nth-child(n+7) { background:linear-gradient(#e9dfc5,#b9ab90); }
+.fruit { position:relative; display:inline-block; width:1em; height:1em; font-size:clamp(34px,4.7vw,66px); }
+.fruit::before,.fruit::after { content:''; position:absolute; }
+.fruit-cherry { background:radial-gradient(circle at 30% 67%,#ef9891 0 4%,#b6313a 5% 18%,#70252e 20% 24%,transparent 25%),radial-gradient(circle at 72% 73%,#e68479 0 4%,#b92c37 5% 17%,#77252c 20% 24%,transparent 25%); }
+.fruit-cherry::before { left:31%; top:13%; height:43%; width:35%; border:solid #375440; border-width:.06em .06em 0; transform:skew(-14deg); border-radius:80% 5% 0 0; }
+.fruit-cherry::after,.fruit-lemon::after { width:32%; height:16%; left:51%; top:9%; background:#3f6449; border-radius:90% 0; transform:rotate(15deg); }
+.fruit-lemon::before { inset:19% 10%; border-radius:70% 20%; background:radial-gradient(ellipse at 35% 33%,#fff3a7,#e9b638 59%,#b27b20); border:.04em solid #987022; }
+.fruit-bell::before { inset:14% 21% 28%; border-radius:70% 70% 15% 15%; background:linear-gradient(90deg,#9c671c,#f4c864 48%,#be8526); box-shadow:0 .08em #a0712a; }
+.fruit-bell::after { inset:69% 12% 21%; background:#c4983c; border-radius:50%; box-shadow:0 .08em 0 -.015em #855a21; }
+.fruit-seven { text-align:center; font-family:Georgia,serif; font-weight:bold; font-style:italic; line-height:1; color:#a83232; text-shadow:.035em .035em #ddb36f; }
+.cabinet-status { margin:.8rem 0 1.4rem; text-align:center; font-size:.9rem; }
+.slot-stakes { border:0; padding:0; margin:0 0 1rem; display:flex; flex-wrap:wrap; gap:.4rem; }
+.slot-stakes legend { margin-bottom:.5rem; }
+.slot-stakes button,.spin-key { cursor:pointer; border-radius:5px; min-height:44px; }
+.slot-stakes button { flex:1 0 auto; padding:.35rem .55rem; background:#522c28; color:#fff0d3; border:1px solid #bf9477; }
+.slot-stakes button[aria-pressed=true] { background:#f7eaca; color:#392e22; box-shadow:inset 0 -3px #ba9355; }
+.spin-key { width:100%; min-height:52px; border:1px solid #ebd5a5; background:#edcb86; color:#37291b; font:bold 1.4rem Georgia,serif; box-shadow:0 4px #805a31; }
+.spin-key:disabled,.slot-stakes:disabled button { cursor:wait; opacity:.72; }
+.payout-sheet { padding:clamp(20px,3vw,36px); color:#283a2e; background:#eee5cf; border-block:5px double #9b8b68; }
+.payout-sheet h2 { margin:0; font:500 clamp(1.7rem,3vw,2.6rem) Georgia,serif; letter-spacing:-.04em; }
+.payout-sheet p { line-height:1.5; }
+.payout-sheet dl { margin:1.3rem 0; }
+.payout-sheet dl div { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.7rem 0; border-top:1px solid #b6ad98; }
+.payout-sheet dt { display:flex; align-items:center; gap:.6rem; }
+.payout-sheet .fruit { font-size:28px; }
+.payout-sheet dd { margin:0; font:bold 1.25rem Georgia,serif; }
+.slot-balance strong { display:block; font-size:1.5rem; }
+@media (max-width:740px) { .slot-layout { grid-template-columns:minmax(0,1fr); } .cabinet { border-radius:36px 36px 12px 12px; } }
+@media (prefers-reduced-motion:no-preference) {
+  .slot-drums[data-settled=true] .fruit { animation:slot-stop .3s ease-out backwards; }
+  .slot-cell:nth-child(3n-1) .fruit { animation-delay:.08s; }
+  .slot-cell:nth-child(3n) .fruit { animation-delay:.16s; }
+  @keyframes slot-stop { from { opacity:.25; transform:translateY(-.35em); } }
+}
