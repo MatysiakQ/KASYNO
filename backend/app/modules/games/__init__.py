@@ -1,1 +1,0 @@
-"""Shared game integration contracts."""
