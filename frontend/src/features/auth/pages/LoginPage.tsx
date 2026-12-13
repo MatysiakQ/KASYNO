@@ -15,7 +15,7 @@ function getRegisteredEmail(state: unknown): string | null {
 }
 
 export function LoginPage() {
-  const { login } = useAuth()
+  const { login, expired } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const registeredEmail = getRegisteredEmail(location.state)
@@ -27,6 +27,7 @@ export function LoginPage() {
       <p className="auth-intro">
         Zaloguj się adresem e-mail i hasłem, aby kontynuować.
       </p>
+      {expired && <p className="form-message" role="status">Twoja sesja wygasła. Zaloguj się ponownie, aby kontynuować.</p>}
       {registeredEmail && (
         <p className="form-message form-message--success" role="status">
           Konto {registeredEmail} zostało utworzone. Możesz się zalogować.

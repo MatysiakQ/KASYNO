@@ -5,7 +5,7 @@ import { ApiError } from '../../shared/api/http'
 import { formatMoney, pageSize, readBalance, readHistory, type Transaction } from './api'
 
 const names: Record<string, string> = {
-  signup_bonus: 'Saldo początkowe', game_stake: 'Stawka za grę', game_payout: 'Wypłata z gry',
+  deposit: 'Wpłata', signup_bonus: 'Saldo początkowe', game_stake: 'Stawka za grę', game_payout: 'Wypłata z gry',
 }
 
 export function WalletPage() {

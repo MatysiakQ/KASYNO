@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import { authErrorMessage } from '../authErrorMessage'
 import type { Credentials } from '../types'
 import type { PasswordStrengthResult } from '../passwordStrength'
 
@@ -78,11 +79,7 @@ export function AuthForm({ mode, onSubmit }: AuthFormProps) {
     try {
       await onSubmit({ email, password })
     } catch (error) {
-      setErrorMessage(
-        error instanceof Error
-          ? error.message
-          : 'Wystąpił nieoczekiwany błąd.',
-      )
+      setErrorMessage(authErrorMessage(error, mode))
     } finally {
       setIsSubmitting(false)
     }

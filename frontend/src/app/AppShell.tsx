@@ -15,9 +15,9 @@ export function AppShell() {
     setLogoutError(null)
     try {
       await logout()
-    } catch (error) {
+    } catch {
       setLogoutError(
-        error instanceof Error ? error.message : 'Nie udało się wylogować.',
+        'Nie udało się wylogować. Sprawdź połączenie i spróbuj ponownie.',
       )
     }
   }
